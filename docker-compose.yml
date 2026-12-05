@@ -1,21 +1,22 @@
 
 services:
-  backend :
-    build : ./backend
-    container_name : backend
-    restart : always
-    env_file :
-    - ./backend/.env
+  backend:
+    build: ./backend
+    container_name: backend
+    restart: always
+    env_file:
+      - ./backend/.env
     ports:
-    - "5000:5000"
+      - "5000:5000"
 
-  frontend :
-    build : 
+  frontend:
+    build:
       context: ./frontend
-      args: http://13.210.26.28:5000/api
+      args:
+        VITE_API_URL: "http://13.210.26.28:5000"
     container_name: frontend
-    restart : always
-    ports :
-    - "5173:5173"
+    restart: always
+    ports:
+      - "5173:5173"
     depends_on:
       - backend
