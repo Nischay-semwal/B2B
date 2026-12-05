@@ -10,7 +10,9 @@ services:
     - "5000:5000"
 
   frontend :
-    build : ./frontend
+    build : 
+      context: ./frontend
+      args: http://13.210.26.28:5000/api
     container_name: frontend
     restart : always
     ports :
