@@ -1,83 +1,77 @@
-import mongoose from "mongoose";
+import mongoose from 'mongoose';
 
 const orderItemSchema = new mongoose.Schema({
   productId: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: "Stock",
-    required: true
+    ref: 'Stock',
+    required: true,
   },
   name: {
     type: String,
-    required: true
+    required: true,
   },
   quantity: {
     type: Number,
     required: true,
-    min: 1
+    min: 1,
   },
   price: {
     type: Number,
     required: true,
-    min: 0
+    min: 0,
   },
   wholesaler: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: "User",
-    required: true
-  }
+    ref: 'User',
+    required: true,
+  },
 });
 
 const orderSchema = new mongoose.Schema(
   {
     retailer: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true
+      ref: 'User',
+      required: true,
     },
 
     agent: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      default: null
+      ref: 'User',
+      default: null,
     },
 
     items: {
       type: [orderItemSchema],
-      required: true
+      required: true,
     },
 
     totalAmount: {
       type: Number,
-      required: true
+      required: true,
     },
 
     deliveryLocation: {
       type: {
         type: String,
-        enum: ["Point"],
-        default: "Point"
+        enum: ['Point'],
+        default: 'Point',
       },
       coordinates: {
         type: [Number],
-        required: true
-      }
+        required: true,
+      },
     },
 
     status: {
       type: String,
-      enum: [
-        "CREATED",
-        "AGENT_ASSIGNED",
-        "OUT_FOR_DELIVERY",
-        "DELIVERED",
-        "CANCELLED"
-      ],
-      default: "CREATED"
-    }
+      enum: ['CREATED', 'AGENT_ASSIGNED', 'OUT_FOR_DELIVERY', 'DELIVERED', 'CANCELLED'],
+      default: 'CREATED',
+    },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
-orderSchema.index({ deliveryLocation: "2dsphere" });
+orderSchema.index({ deliveryLocation: '2dsphere' });
 
-export default mongoose.model("Order", orderSchema);
+export default mongoose.model('Order', orderSchema);

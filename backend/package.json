@@ -4,7 +4,10 @@
   "main": "server.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "nodemon server.js"
+    "dev": "nodemon server.js",
+    "lint": "eslint . --ext .js , .jsx , .ts ,.tsx",
+    "lint:fix": "eslint . --ext , .jsx , .ts .tsx , --fix",
+    "format": "prettier --write ."
   },
   "keywords": [],
   "author": "",
@@ -22,6 +25,8 @@
     "multer": "^2.0.2"
   },
   "devDependencies": {
-    "nodemon": "^3.1.11"
+    "eslint": "^10.16.0",
+    "nodemon": "^3.1.11",
+    "prettier": "^3.10.2"
   }
 }

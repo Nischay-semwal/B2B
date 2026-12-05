@@ -1,4 +1,4 @@
-import User from "../models/User.js";
+import User from '../models/User.js';
 
 const verifiedWholesaler = async (req, res, next) => {
   try {
@@ -7,28 +7,28 @@ const verifiedWholesaler = async (req, res, next) => {
     if (!user) {
       return res.status(401).json({
         success: false,
-        message: "Unauthorized"
+        message: 'Unauthorized',
       });
     }
 
-    if (user.role !== "WHOLESALER") {
+    if (user.role !== 'WHOLESALER') {
       return res.status(403).json({
         success: false,
-        message: "Access denied. Wholesaler only"
+        message: 'Access denied. Wholesaler only',
       });
     }
 
-    if (user.verificationStatus !== "VERIFIED") {
+    if (user.verificationStatus !== 'VERIFIED') {
       return res.status(403).json({
         success: false,
-        message: "Wholesaler not verified by admin"
+        message: 'Wholesaler not verified by admin',
       });
     }
 
     if (!user.isActive || user.isBlocked) {
       return res.status(403).json({
         success: false,
-        message: "Account inactive or blocked"
+        message: 'Account inactive or blocked',
       });
     }
 
@@ -37,7 +37,7 @@ const verifiedWholesaler = async (req, res, next) => {
     console.error(err);
     return res.status(500).json({
       success: false,
-      message: "Internal Server Error"
+      message: 'Internal Server Error',
     });
   }
 };

@@ -1,4 +1,4 @@
-import Stock from "../models/Stock.js";
+import Stock from '../models/Stock.js';
 
 export const addStock = async (req, res) => {
   try {
@@ -8,13 +8,11 @@ export const addStock = async (req, res) => {
     if (!productName || pricePerUnit == null || quantity == null) {
       return res.status(400).json({
         success: false,
-        message: "Name, price and quantity are required",
+        message: 'Name, price and quantity are required',
       });
     }
-    
-    const imagePath = req.file
-      ? `/uploads/${req.file.filename}`
-      : null;
+
+    const imagePath = req.file ? `/uploads/${req.file.filename}` : null;
 
     const stock = await Stock.create({
       wholesaler: wholesalerId,
@@ -22,19 +20,18 @@ export const addStock = async (req, res) => {
       pricePerUnit,
       quantity,
       category,
-      image : imagePath
+      image: imagePath,
     });
-    
+
     return res.status(201).json({
       success: true,
       data: stock,
     });
-  } 
-  catch (err) {
+  } catch (err) {
     console.error(err);
     return res.status(500).json({
       success: false,
-      message: "Internal Server Error",
+      message: 'Internal Server Error',
     });
   }
 };
@@ -43,20 +40,18 @@ export const getMyStock = async (req, res) => {
   try {
     const wholesalerId = req.user.userId;
 
-    const stock = await Stock.find({ wholesaler: wholesalerId })
-      .sort({ createdAt: -1 });
+    const stock = await Stock.find({ wholesaler: wholesalerId }).sort({ createdAt: -1 });
 
     return res.status(200).json({
       success: true,
       count: stock.length,
       data: stock,
     });
-  } 
-  catch (err) {
+  } catch (err) {
     console.error(err);
     return res.status(500).json({
       success: false,
-      message: "Internal Server Error",
+      message: 'Internal Server Error',
     });
   }
 };
@@ -72,31 +67,28 @@ export const updateStock = async (req, res) => {
       wholesaler: wholesalerId,
     });
 
-    
-
     if (!stock) {
       return res.status(404).json({
         success: false,
-        message: "Stock not found",
+        message: 'Stock not found',
       });
     }
-    
+
     if (quantity !== undefined) stock.quantity = quantity;
     if (pricePerUnit !== undefined) stock.pricePerUnit = pricePerUnit;
-    
+
     await stock.save();
 
     return res.status(200).json({
       success: true,
-      message: "Stock updated successfully",
+      message: 'Stock updated successfully',
       data: stock,
     });
-  } 
-  catch (err) {
+  } catch (err) {
     console.error(err);
     return res.status(500).json({
       success: false,
-      message: "Internal Server Error",
+      message: 'Internal Server Error',
     });
   }
 };
@@ -114,19 +106,19 @@ export const deleteStock = async (req, res) => {
     if (!stock) {
       return res.status(404).json({
         success: false,
-        message: "Stock not found or not authorized",
+        message: 'Stock not found or not authorized',
       });
     }
 
     return res.status(200).json({
       success: true,
-      message: "Stock deleted successfully",
+      message: 'Stock deleted successfully',
     });
   } catch (err) {
     console.error(err);
     return res.status(500).json({
       success: false,
-      message: "Internal Server Error",
+      message: 'Internal Server Error',
     });
   }
 };
@@ -135,21 +127,21 @@ export const getAvailableStocks = async (req, res) => {
   try {
     const stocks = await Stock.find({
       isActive: true,
-      quantity: { $gt: 0 }
+      quantity: { $gt: 0 },
     })
-      .populate("wholesaler", "name")
+      .populate('wholesaler', 'name')
       .sort({ createdAt: -1 });
 
     return res.status(200).json({
       success: true,
       count: stocks.length,
-      data: stocks
+      data: stocks,
     });
   } catch (err) {
     console.error(err);
     return res.status(500).json({
       success: false,
-      message: "Failed to fetch stocks"
+      message: 'Failed to fetch stocks',
     });
   }
 };

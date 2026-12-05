@@ -1,40 +1,40 @@
-import mongoose from "mongoose";
+import mongoose from 'mongoose';
 
 const stockSchema = new mongoose.Schema(
   {
     wholesaler: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true
+      ref: 'User',
+      required: true,
     },
 
-    image : {
-      type : String
+    image: {
+      type: String,
     },
 
     productName: {
       type: String,
-      required: true
+      required: true,
     },
 
     quantity: {
       type: Number,
       required: true,
-      min: 0
+      min: 0,
     },
 
     pricePerUnit: {
       type: Number,
       required: true,
-      min: 0
+      min: 0,
     },
-    
+
     isActive: {
       type: Boolean,
-      default: true
-    }
+      default: true,
+    },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
-export default mongoose.model("Stock", stockSchema);
+export default mongoose.model('Stock', stockSchema);

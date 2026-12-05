@@ -1,7 +1,7 @@
-import Order from "../models/Order.js";
-import Stock from "../models/Stock.js";
+import Order from '../models/Order.js';
+import Stock from '../models/Stock.js';
 import User from '../models/User.js';
-import mongoose from "mongoose";
+import mongoose from 'mongoose';
 
 export const placeOrder = async (req, res) => {
   const session = await mongoose.startSession();
@@ -12,7 +12,7 @@ export const placeOrder = async (req, res) => {
     const { items } = req.body;
 
     if (!items?.length) {
-      throw new Error("No items provided");
+      throw new Error('No items provided');
     }
 
     const retailer = await User.findById(retailerId);
@@ -22,7 +22,7 @@ export const placeOrder = async (req, res) => {
       !Array.isArray(retailer.location.coordinates) ||
       retailer.location.coordinates.length !== 2
     ) {
-      throw new Error("Retailer location not found");
+      throw new Error('Retailer location not found');
     }
 
     let orderItems = [];
@@ -31,7 +31,7 @@ export const placeOrder = async (req, res) => {
     for (const item of items) {
       const stocks = await Stock.find({
         productName: item.name,
-        quantity: { $gt: 0 }
+        quantity: { $gt: 0 },
       }).session(session);
 
       const totalQty = stocks.reduce((s, i) => s + i.quantity, 0);
@@ -45,8 +45,10 @@ export const placeOrder = async (req, res) => {
 
       const stocks = await Stock.find({
         productId: item._id,
-        quantity: { $gt: 0 }
-      }).sort({ quantity: -1 }).session(session);
+        quantity: { $gt: 0 },
+      })
+        .sort({ quantity: -1 })
+        .session(session);
 
       for (const stock of stocks) {
         if (requiredQty <= 0) break;
@@ -58,7 +60,7 @@ export const placeOrder = async (req, res) => {
           name: stock.productName,
           quantity: usedQty,
           price: stock.pricePerUnit,
-          wholesaler: stock.wholesaler
+          wholesaler: stock.wholesaler,
         });
 
         stock.quantity -= usedQty;
@@ -69,32 +71,36 @@ export const placeOrder = async (req, res) => {
       }
     }
 
-    const order = await Order.create([{
-      retailer: retailerId,
-      items: orderItems,
-      totalAmount,
-      deliveryLocation: {
-        type: "Point",
-        coordinates: retailer.location.coordinates 
-      },
-      status: "CREATED"
-    }], { session });
+    const order = await Order.create(
+      [
+        {
+          retailer: retailerId,
+          items: orderItems,
+          totalAmount,
+          deliveryLocation: {
+            type: 'Point',
+            coordinates: retailer.location.coordinates,
+          },
+          status: 'CREATED',
+        },
+      ],
+      { session },
+    );
 
     await session.commitTransaction();
     session.endSession();
 
     return res.status(201).json({
       success: true,
-      data: order[0]
+      data: order[0],
     });
-
   } catch (err) {
     await session.abortTransaction();
     session.endSession();
 
     return res.status(400).json({
       success: false,
-      message: err.message
+      message: err.message,
     });
   }
 };
@@ -104,20 +110,20 @@ export const getRetailerOrders = async (req, res) => {
     const retailerId = req.user.userId;
 
     const orders = await Order.find({ retailer: retailerId })
-      .populate("items.wholesaler", "name email")
-      .populate("agent", "name email")
+      .populate('items.wholesaler', 'name email')
+      .populate('agent', 'name email')
       .sort({ createdAt: -1 });
 
     return res.status(200).json({
       success: true,
       count: orders.length,
-      orders
+      orders,
     });
   } catch (error) {
     console.error(error);
     return res.status(500).json({
       success: false,
-      message: "Failed to fetch retailer orders"
+      message: 'Failed to fetch retailer orders',
     });
   }
 };
@@ -127,23 +133,23 @@ export const getWholeSalerOrders = async (req, res) => {
     const wholesalerId = req.user.userId;
 
     const orders = await Order.find({
-      "items.wholesaler": wholesalerId
+      'items.wholesaler': wholesalerId,
     })
-      .populate("retailer", "name email")
-      .populate("agent", "name email")
-      .populate("items.wholesaler", "name email")
+      .populate('retailer', 'name email')
+      .populate('agent', 'name email')
+      .populate('items.wholesaler', 'name email')
       .sort({ createdAt: -1 });
 
     return res.status(200).json({
       success: true,
       count: orders.length,
-      orders
+      orders,
     });
   } catch (error) {
     console.error(error);
     return res.status(500).json({
       success: false,
-      message: "Failed to fetch wholesaler orders"
+      message: 'Failed to fetch wholesaler orders',
     });
   }
 };
